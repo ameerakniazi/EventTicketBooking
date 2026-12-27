@@ -1,4 +1,4 @@
-1|Tech Fest|15|01|2027|Main Auditorium|500|100|5
-2|Coding Workshop|22|01|2027|Computer Lab 2|300|30|2
-3|Drama Night|05|02|2027|Black Box Theatre|800|10|8
-4|Sports Gala|12|02|2027|Sports Ground|200|200|0
+1|Devcore Workshop|19|01|2027|Raza Block Auditorium|400|150|9
+2|GDG Workshop|28|01|2027|Lab 2|300|40|8
+3|Sports Gala|09|02|2027|Football Ground|220|200|7
+4|Musical Night|19|02|2027|Raza Block Lawn|390|250|2

@@ -223,9 +223,9 @@ void createEventsTab()
 
     eventTable = createTable(TAB_EVENTS, 20, 150, 640, 390, ID_EVENT_TABLE);
     addColumn(eventTable, 0, "ID", 40);
-    addColumn(eventTable, 1, "Event", 170);
+    addColumn(eventTable, 1, "Event", 150);
     addColumn(eventTable, 2, "Date", 90);
-    addColumn(eventTable, 3, "Venue", 140);
+    addColumn(eventTable, 3, "Venue", 160);
     addColumn(eventTable, 4, "Price", 85);
     addColumn(eventTable, 5, "Sold", 50);
     addColumn(eventTable, 6, "Left", 60);
