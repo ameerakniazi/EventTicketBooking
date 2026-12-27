@@ -57,11 +57,13 @@
   <ItemGroup>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="TicketSystem.cpp" />
+    <ClCompile Include="util.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Booking.h" />
     <ClInclude Include="Event.h" />
     <ClInclude Include="TicketSystem.h" />
+    <ClInclude Include="util.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
 </Project>

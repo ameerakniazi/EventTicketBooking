@@ -11,7 +11,7 @@ if not defined VSPATH goto gcc
 
 echo Building with Visual Studio
 call "%VSPATH%\VC\Auxiliary\Build\vcvars64.bat" >nul
-cl /nologo /EHsc main.cpp TicketSystem.cpp /Fobuild\ /Febuild\EventTicketBooking.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib
+cl /nologo /EHsc main.cpp util.cpp TicketSystem.cpp /Fobuild\ /Febuild\EventTicketBooking.exe /link /SUBSYSTEM:WINDOWS user32.lib gdi32.lib comctl32.lib
 if errorlevel 1 goto failed
 goto run
 
@@ -21,7 +21,7 @@ set "PATH=%PATH%;%ProgramFiles%\CodeBlocks\MinGW\bin;%ProgramFiles(x86)%\CodeBlo
 set "PATH=%PATH%;%ProgramFiles%\Dev-Cpp\MinGW64\bin;%ProgramFiles(x86)%\Dev-Cpp\MinGW64\bin"
 
 echo Building with g++
-g++ -std=c++11 main.cpp TicketSystem.cpp -o build\EventTicketBooking.exe -static -mwindows -lcomctl32
+g++ -std=c++11 main.cpp util.cpp TicketSystem.cpp -o build\EventTicketBooking.exe -static -mwindows -lcomctl32
 if errorlevel 1 goto failed
 
 :run

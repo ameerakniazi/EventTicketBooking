@@ -18,8 +18,15 @@ Works on Windows with any C++11 compiler.
 
 **g++ (MinGW, Dev-C++, Code::Blocks):**
 ```
-g++ -std=c++11 main.cpp TicketSystem.cpp -o app.exe -static -mwindows -lcomctl32
+g++ -std=c++11 main.cpp util.cpp TicketSystem.cpp -o app.exe -static -mwindows -lcomctl32
 app.exe
+```
+
+**make (MSYS2 or WSL):**
+```
+bash install-libraries.sh
+make
+make run
 ```
 
 **Visual Studio:** open EventTicketBooking.sln and press Ctrl+F5
