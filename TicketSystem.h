@@ -8,6 +8,7 @@ const int MAX_BOOKINGS = 1000;
 int toNumber(string text);
 string dateToText(Date d);
 
+// main class, has all events and bookings
 class TicketSystem
 {
 private:

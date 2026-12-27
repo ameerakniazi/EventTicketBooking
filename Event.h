@@ -7,6 +7,7 @@ struct Date
     int day, month, year;
 };
 
+// class for one event
 class Event
 {
 private:

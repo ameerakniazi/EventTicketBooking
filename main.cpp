@@ -8,8 +8,10 @@
 #pragma comment(linker, "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 #endif
 
+// object of our system
 TicketSystem sys;
 
+// ids of the buttons and boxes
 const int ID_TABS = 100;
 const int ID_SEARCH = 201, ID_EVENT_TABLE = 202, ID_ADD_EVENT = 203, ID_DELETE_EVENT = 204;
 const int ID_GO_BOOK = 205, ID_GO_BOOKINGS = 206;
@@ -17,10 +19,12 @@ const int ID_BOOK_EVENT = 301, ID_QUANTITY = 302, ID_BOOK = 303;
 const int ID_FILTER = 401, ID_BOOKING_TABLE = 402, ID_CANCEL_BOOKING = 403;
 const int ID_REVENUE_TABLE = 501;
 
+// tab numbers
 const int TAB_EVENTS = 0, TAB_BOOK = 1, TAB_BOOKINGS = 2, TAB_REVENUE = 3;
 const int TAB_COUNT = 4;
 const int MAX_CONTROLS = 30;
 
+// all the controls of each tab
 HWND controls[TAB_COUNT][MAX_CONTROLS];
 int controlCount[TAB_COUNT] = { 0, 0, 0, 0 };
 
@@ -33,6 +37,7 @@ HWND bookEventList, customerBox, phoneBox, quantityBox, bookInfo;
 HWND filterList, bookingTable, bookingStatus;
 HWND revenueTable, revenueTotal;
 
+// get text from a box
 string getText(HWND box)
 {
     char text[200];
@@ -45,24 +50,31 @@ string getText(HWND box)
     return s;
 }
 
+// put text in a box
 void setText(HWND box, string text)
 {
     SetWindowTextA(box, text.c_str());
 }
 
+// show a message
 void showMessage(string text)
 {
     MessageBoxA(mainWindow, text.c_str(), "Event Management System", MB_OK | MB_ICONINFORMATION);
 }
 
+// show an error
 void showError(string text)
 {
     MessageBoxA(mainWindow, text.c_str(), "Please check", MB_OK | MB_ICONWARNING);
 }
 
+// ask yes or no
 bool askYesNo(string text)
 {
-    return MessageBoxA(mainWindow, text.c_str(), "Are you sure?", MB_YESNO | MB_ICONQUESTION) == IDYES;
+    int answer = MessageBoxA(mainWindow, text.c_str(), "Are you sure?", MB_YESNO | MB_ICONQUESTION);
+    if (answer == IDYES)
+        return true;
+    return false;
 }
 
 string moneyToText(double amount)
@@ -70,6 +82,7 @@ string moneyToText(double amount)
     return "Rs " + to_string((long long)amount);
 }
 
+// get todays date
 Date getToday()
 {
     SYSTEMTIME now;
@@ -78,6 +91,7 @@ Date getToday()
     return today;
 }
 
+// makes any control and saves it in the array
 HWND createControl(int tab, const char type[], string text, DWORD style, int x, int y, int w, int h, int id)
 {
     HWND control = CreateWindowA(type, text.c_str(), WS_CHILD | style, x, y, w, h,
@@ -124,6 +138,7 @@ HWND createDropDown(int tab, int x, int y, int w, int id)
     return createControl(tab, "COMBOBOX", "", WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST, x, y, w, 300, id);
 }
 
+// make a table
 HWND createTable(int tab, int x, int y, int w, int h, int id)
 {
     HWND table = createControl(tab, WC_LISTVIEWA, "", WS_BORDER | WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS,
@@ -149,9 +164,15 @@ void setCell(HWND table, int row, int column, string text)
     item.iItem = row;
     item.iSubItem = column;
     item.pszText = &text[0];
-    SendMessageA(table, column == 0 ? LVM_INSERTITEMA : LVM_SETITEMA, 0, (LPARAM)&item);
+
+    // first column makes a new row
+    if (column == 0)
+        SendMessageA(table, LVM_INSERTITEMA, 0, (LPARAM)&item);
+    else
+        SendMessageA(table, LVM_SETITEMA, 0, (LPARAM)&item);
 }
 
+// get id of the selected row
 int getSelectedId(HWND table)
 {
     int row = (int)SendMessageA(table, LVM_GETNEXTITEM, (WPARAM)-1, LVNI_SELECTED);
@@ -167,6 +188,7 @@ int getSelectedId(HWND table)
     return toNumber(text);
 }
 
+// functions for the drop down list
 void addChoice(HWND list, string text, int eventId)
 {
     int index = (int)SendMessageA(list, CB_ADDSTRING, 0, (LPARAM)text.c_str());
@@ -193,6 +215,7 @@ void selectChoice(HWND list, int eventId)
     SendMessageA(list, CB_SETCURSEL, selected, 0);
 }
 
+// first tab
 void createEventsTab()
 {
     createLabel(TAB_EVENTS, "Search (name or venue)", 20, 116, 185);
@@ -227,6 +250,7 @@ void createEventsTab()
     createButton(TAB_EVENTS, "Delete event", 685, 482, 270, ID_DELETE_EVENT);
 }
 
+// second tab
 void createBookTab()
 {
     createLabel(TAB_BOOK, "Event", 290, 130, 400);
@@ -241,6 +265,7 @@ void createBookTab()
     createButton(TAB_BOOK, "Book tickets", 290, 420, 400, ID_BOOK);
 }
 
+// third tab
 void createBookingsTab()
 {
     createLabel(TAB_BOOKINGS, "Show bookings of", 20, 116, 150);
@@ -257,6 +282,7 @@ void createBookingsTab()
     createButton(TAB_BOOKINGS, "Cancel selected booking", 735, 548, 220, ID_CANCEL_BOOKING);
 }
 
+// fourth tab
 void createRevenueTab()
 {
     createLabel(TAB_REVENUE, "Revenue report for each event", 20, 116, 400);
@@ -271,6 +297,7 @@ void createRevenueTab()
     revenueTotal = createLabel(TAB_REVENUE, "", 20, 556, 600);
 }
 
+// show events in the table
 void refreshEvents()
 {
     string search = getText(searchBox);
@@ -280,7 +307,7 @@ void refreshEvents()
     for (int i = 0; i < sys.getEventCount(); i++)
     {
         Event* e = sys.getEvent(i);
-        if (!sys.matchesSearch(e, search))
+        if (sys.matchesSearch(e, search) == false)
             continue;
 
         setCell(eventTable, row, 0, to_string(e->getId()));
@@ -295,12 +322,13 @@ void refreshEvents()
     setText(eventStatus, "Showing " + to_string(row) + " of " + to_string(sys.getEventCount()) + " events");
 }
 
+// show seats left and total price
 void refreshBookInfo()
 {
     Event* e = sys.findEvent(getChoice(bookEventList));
     int quantity = toNumber(getText(quantityBox));
 
-    if (e == nullptr)
+    if (e == NULL)
         setText(bookInfo, "There are no events yet.");
     else
     {
@@ -332,6 +360,7 @@ void refreshDropDowns()
     refreshBookInfo();
 }
 
+// show bookings in the table
 void refreshBookings()
 {
     int filter = getChoice(filterList);
@@ -357,6 +386,7 @@ void refreshBookings()
     setText(bookingStatus, "Bookings: " + to_string(row) + "     Tickets: " + to_string(tickets));
 }
 
+// show revenue of each event
 void refreshRevenue()
 {
     double total = 0;
@@ -385,23 +415,31 @@ void refreshEverything()
     refreshRevenue();
 }
 
+// save to file and update the screen
 void saveAndRefresh()
 {
-    if (!sys.saveData())
+    if (sys.saveData() == false)
         showError("The data could not be saved. Is the project folder read-only?");
     refreshEverything();
 }
 
+// show one tab and hide the others
 void showTab(int tab)
 {
     SendMessageA(tabs, TCM_SETCURSEL, tab, 0);
     for (int t = 0; t < TAB_COUNT; t++)
     {
         for (int i = 0; i < controlCount[t]; i++)
-            ShowWindow(controls[t][i], t == tab ? SW_SHOW : SW_HIDE);
+        {
+            if (t == tab)
+                ShowWindow(controls[t][i], SW_SHOW);
+            else
+                ShowWindow(controls[t][i], SW_HIDE);
+        }
     }
 }
 
+// add event button
 void addEventClicked()
 {
     SYSTEMTIME picked = {};
@@ -423,16 +461,20 @@ void addEventClicked()
     showMessage("Event added.");
 }
 
+// delete event button
 void deleteEventClicked()
 {
     Event* e = sys.findEvent(getSelectedId(eventTable));
-    if (e == nullptr)
+    if (e == NULL)
     {
         showError("Select an event in the table first.");
         return;
     }
-    if (sys.countBookings(e->getId()) == 0 && !askYesNo("Delete \"" + e->getName() + "\"?"))
-        return;
+    if (sys.countBookings(e->getId()) == 0)
+    {
+        if (askYesNo("Delete " + e->getName() + "?") == false)
+            return;
+    }
 
     string error = sys.deleteEvent(e->getId());
     if (error != "")
@@ -455,6 +497,7 @@ void goToTab(int tab, HWND list)
     showTab(tab);
 }
 
+// book tickets button
 void bookClicked()
 {
     int bookingId = 0;
@@ -477,6 +520,7 @@ void bookClicked()
         + "\nTickets: " + to_string(quantity) + "\nTotal: " + moneyToText((double)quantity * e->getPrice()));
 }
 
+// cancel booking button
 void cancelBookingClicked()
 {
     int bookingId = getSelectedId(bookingTable);
@@ -485,7 +529,7 @@ void cancelBookingClicked()
         showError("Select a booking in the table first.");
         return;
     }
-    if (!askYesNo("Cancel booking number " + to_string(bookingId) + "? The seats will become free again."))
+    if (askYesNo("Cancel booking number " + to_string(bookingId) + "?") == false)
         return;
 
     string error = sys.cancelBooking(bookingId);
@@ -495,6 +539,7 @@ void cancelBookingClicked()
         saveAndRefresh();
 }
 
+// blue bar on top
 void drawHeader(HDC screen)
 {
     RECT header = { 0, 0, 975, 58 };
@@ -507,6 +552,7 @@ void drawHeader(HDC screen)
     TextOutA(screen, 20, 14, title.c_str(), (int)title.length());
 }
 
+// runs when something is clicked
 LRESULT CALLBACK windowProcedure(HWND window, UINT message, WPARAM wParam, LPARAM lParam)
 {
     int id = LOWORD(wParam);
@@ -517,12 +563,24 @@ LRESULT CALLBACK windowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     case WM_COMMAND:
         switch (id)
         {
-        case ID_ADD_EVENT:      addEventClicked();                      break;
-        case ID_DELETE_EVENT:   deleteEventClicked();                   break;
-        case ID_GO_BOOK:        goToTab(TAB_BOOK, bookEventList);       break;
-        case ID_GO_BOOKINGS:    goToTab(TAB_BOOKINGS, filterList);      break;
-        case ID_BOOK:           bookClicked();                          break;
-        case ID_CANCEL_BOOKING: cancelBookingClicked();                 break;
+        case ID_ADD_EVENT:
+            addEventClicked();
+            break;
+        case ID_DELETE_EVENT:
+            deleteEventClicked();
+            break;
+        case ID_GO_BOOK:
+            goToTab(TAB_BOOK, bookEventList);
+            break;
+        case ID_GO_BOOKINGS:
+            goToTab(TAB_BOOKINGS, filterList);
+            break;
+        case ID_BOOK:
+            bookClicked();
+            break;
+        case ID_CANCEL_BOOKING:
+            cancelBookingClicked();
+            break;
         case ID_SEARCH:
             if (action == EN_CHANGE)
                 refreshEvents();
@@ -567,8 +625,10 @@ LRESULT CALLBACK windowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     return DefWindowProcA(window, message, wParam, lParam);
 }
 
+// program starts here
 int WINAPI WinMain(HINSTANCE program, HINSTANCE, LPSTR, int)
 {
+    // load saved data
     sys.loadData();
 
     INITCOMMONCONTROLSEX parts = { sizeof(parts), ICC_LISTVIEW_CLASSES | ICC_TAB_CLASSES | ICC_DATE_CLASSES | ICC_UPDOWN_CLASS };
@@ -624,6 +684,7 @@ int WINAPI WinMain(HINSTANCE program, HINSTANCE, LPSTR, int)
     showTab(TAB_EVENTS);
     ShowWindow(mainWindow, SW_SHOW);
 
+    // keep running until the window is closed
     MSG message;
     while (GetMessageA(&message, NULL, 0, 0) > 0)
     {

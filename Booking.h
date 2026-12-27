@@ -2,6 +2,7 @@
 #include <string>
 using namespace std;
 
+// class for one booking
 class Booking
 {
 private:

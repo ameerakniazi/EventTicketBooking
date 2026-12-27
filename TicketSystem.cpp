@@ -2,6 +2,7 @@
 #include <fstream>
 #include <iomanip>
 
+// change string to number
 int toNumber(string text)
 {
     if (text == "" || text.length() > 9)
@@ -17,6 +18,7 @@ int toNumber(string text)
     return num;
 }
 
+// make date like 15-01-2027
 string dateToText(Date d)
 {
     string text = "";
@@ -29,11 +31,13 @@ string dateToText(Date d)
     return text;
 }
 
+// makes it easy to compare dates
 int dateToNumber(Date d)
 {
     return d.year * 10000 + d.month * 100 + d.day;
 }
 
+// change to small letters
 string toLower(string text)
 {
     for (int i = 0; i < (int)text.length(); i++)
@@ -44,6 +48,7 @@ string toLower(string text)
     return text;
 }
 
+// name should only have letters
 bool checkName(string name)
 {
     if (name.length() < 2 || name[0] == ' ')
@@ -59,6 +64,7 @@ bool checkName(string name)
     return true;
 }
 
+// phone should only have digits
 bool checkPhone(string phone)
 {
     int start = 0;
@@ -88,6 +94,7 @@ int TicketSystem::getBookingCount() { return bookingCount; }
 Event* TicketSystem::getEvent(int i) { return &events[i]; }
 Booking* TicketSystem::getBooking(int i) { return &bookings[i]; }
 
+// find event by id
 Event* TicketSystem::findEvent(int id)
 {
     for (int i = 0; i < eventCount; i++)
@@ -95,9 +102,10 @@ Event* TicketSystem::findEvent(int id)
         if (events[i].getId() == id)
             return &events[i];
     }
-    return nullptr;
+    return NULL;
 }
 
+// search by name or venue
 bool TicketSystem::matchesSearch(Event* e, string search)
 {
     search = toLower(search);
@@ -108,6 +116,7 @@ bool TicketSystem::matchesSearch(Event* e, string search)
     return false;
 }
 
+// bubble sort by date
 void TicketSystem::sortEvents()
 {
     for (int i = 0; i < eventCount - 1; i++)
@@ -124,6 +133,7 @@ void TicketSystem::sortEvents()
     }
 }
 
+// add a new event
 string TicketSystem::addEvent(string name, Date date, string venue, int price, int seats, Date today)
 {
     if (name == "")
@@ -141,6 +151,7 @@ string TicketSystem::addEvent(string name, Date date, string venue, int price, i
     if (eventCount == MAX_EVENTS)
         return "The event list is full.";
 
+    // find the next id
     int id = 1;
     for (int i = 0; i < eventCount; i++)
     {
@@ -154,6 +165,7 @@ string TicketSystem::addEvent(string name, Date date, string venue, int price, i
     return "";
 }
 
+// delete an event
 string TicketSystem::deleteEvent(int id)
 {
     if (countBookings(id) > 0)
@@ -163,6 +175,7 @@ string TicketSystem::deleteEvent(int id)
     {
         if (events[i].getId() == id)
         {
+            // move the others back
             for (int j = i; j < eventCount - 1; j++)
                 events[j] = events[j + 1];
             eventCount--;
@@ -172,22 +185,24 @@ string TicketSystem::deleteEvent(int id)
     return "Event not found.";
 }
 
+// change the sold seats
 void TicketSystem::changeSeats(int eventId, int change)
 {
     Event* e = findEvent(eventId);
-    if (e != nullptr)
+    if (e != NULL)
         e->setSeatsSold(e->getSeatsSold() + change);
 }
 
+// book tickets
 string TicketSystem::bookTickets(int eventId, string customer, string phone, int quantity, Date today, int& newId)
 {
     Event* e = findEvent(eventId);
 
-    if (e == nullptr)
+    if (e == NULL)
         return "Please choose an event.";
-    if (!checkName(customer))
+    if (checkName(customer) == false)
         return "Please enter a valid name (letters only).";
-    if (!checkPhone(phone))
+    if (checkPhone(phone) == false)
         return "Please enter a valid phone number (10 to 12 digits).";
     if (quantity < 1)
         return "Tickets must be at least 1.";
@@ -211,6 +226,7 @@ string TicketSystem::bookTickets(int eventId, string customer, string phone, int
     return "";
 }
 
+// cancel a booking
 string TicketSystem::cancelBooking(int id)
 {
     for (int i = 0; i < bookingCount; i++)
@@ -227,6 +243,7 @@ string TicketSystem::cancelBooking(int id)
     return "Booking not found.";
 }
 
+// count bookings of one event
 int TicketSystem::countBookings(int eventId)
 {
     int count = 0;
@@ -238,6 +255,7 @@ int TicketSystem::countBookings(int eventId)
     return count;
 }
 
+// total money of one event (recursion)
 double TicketSystem::getRevenue(int eventId, int i)
 {
     if (i == bookingCount)
@@ -247,6 +265,7 @@ double TicketSystem::getRevenue(int eventId, int i)
     return getRevenue(eventId, i + 1);
 }
 
+// save everything in files
 bool TicketSystem::saveData()
 {
     ofstream file1("events.txt");
@@ -270,6 +289,7 @@ bool TicketSystem::saveData()
     return file1.good() && file2.good();
 }
 
+// read everything from files
 void TicketSystem::loadData()
 {
     string id, name, day, month, year, venue, price, seats, sold;
@@ -304,7 +324,7 @@ void TicketSystem::loadData()
         getline(file2, quantity, '|');
         getline(file2, amount);
 
-        if (findEvent(toNumber(eventId)) == nullptr)
+        if (findEvent(toNumber(eventId)) == NULL)
             continue;
 
         bookings[bookingCount] = Booking(toNumber(id), toNumber(eventId), name, phone, toNumber(quantity), toNumber(amount));
