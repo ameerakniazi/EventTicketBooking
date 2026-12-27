@@ -12,4 +12,14 @@ Team: Saadullah Zafar, Sarim Rashid, Ameer Niazi
 - Data is saved in events.txt and bookings.txt
 
 ## How to run
-Open EventTicketBooking.sln in Visual Studio 2022 and press Ctrl+F5, or double click build_and_run.bat
+Works on Windows with any C++11 compiler.
+
+**Easiest:** double click build_and_run.bat (it uses Visual Studio or g++, whichever is installed)
+
+**g++ (MinGW, Dev-C++, Code::Blocks):**
+```
+g++ -std=c++11 main.cpp TicketSystem.cpp -o app.exe -static -mwindows -lcomctl32
+app.exe
+```
+
+**Visual Studio:** open EventTicketBooking.sln and press Ctrl+F5

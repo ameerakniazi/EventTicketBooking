@@ -1,9 +1,12 @@
+#define _WIN32_IE 0x0600
 #include <windows.h>
 #include <commctrl.h>
 #include "TicketSystem.h"
 
+#ifdef _MSC_VER
 #pragma comment(lib, "comctl32.lib")
 #pragma comment(linker, "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
+#endif
 
 TicketSystem sys;
 
@@ -564,7 +567,7 @@ LRESULT CALLBACK windowProcedure(HWND window, UINT message, WPARAM wParam, LPARA
     return DefWindowProcA(window, message, wParam, lParam);
 }
 
-int WINAPI WinMain(_In_ HINSTANCE program, _In_opt_ HINSTANCE, _In_ LPSTR, _In_ int)
+int WINAPI WinMain(HINSTANCE program, HINSTANCE, LPSTR, int)
 {
     sys.loadData();
 
